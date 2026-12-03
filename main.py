@@ -43,7 +43,7 @@ else: #if we are not logged in, we go back to the menu
                 st.error(message)
 
 
-with register_tab:
+    with register_tab:
         with st.form("register_form"):
             first_name = st.text_input("First Name")
             last_name = st.text_input("Last Name")
