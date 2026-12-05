@@ -4,10 +4,11 @@ users.py - Week 10: everything about users, now stored in the database.
 generate_hash and is_valid_hash are the Week 9 functions, unchanged.
 register_user and login_user keep the same shape: they return (True or False, message).
 """
-
+import pyotp
 import sqlite3
-
+import re
 import bcrypt
+
 
 # ---- passwords (Week 9) -----------------------------------------------------
 
@@ -26,19 +27,27 @@ def is_valid_hash(password, hashed):
 
 # ---- SQL: create, read, update, delete -------------------------------------
 
-def add_user(conn, username, password_hash, role="user"):
+#This function adds one NEW USER to the USERS table in database
+def add_user(conn, username, password_hash, role="user", totp_secret=None, first_name=None, last_name=None, email=None, phone=None): #role and secret have defaults.If not given, role = user, secret= EMPTY 
     """INSERT one user. Raises sqlite3.IntegrityError if the username is taken."""
-    cur = conn.cursor()
-    cur.execute(
-        "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
-        (username, password_hash, role),
+    cur = conn.cursor() #remember a cursor is a tool that sends SQL commands to the database
+    #insert a new row using the 4 values
+    cur.execute( 
+        "INSERT INTO users (username, password_hash, role, totp_secret, first_name, last_name, email, phone) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", #? are placeholders filled in order by the tuple below
+        (username, password_hash, role, totp_secret, first_name, last_name, email, phone),
     )
     conn.commit()
 
-def get_user(conn, username):
+def get_user(conn, username): #this is done so that no 2 users have the same username
     """SELECT one user: (id, username, password_hash, role), or None."""
     cur = conn.cursor()
     cur.execute("SELECT * FROM users WHERE username = ?", (username,))
+    return cur.fetchone()
+#this is added so that 2 users don't have the same email.
+def get_user_by_email(conn, email):
+    """SELECT one user by email or None."""
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM users WHERE LOWER(email) = ?", (email.lower(),)) #email is stored in lowercase in the database, hence why we use.lower()
     return cur.fetchone()
 
 
@@ -62,17 +71,68 @@ def delete_user(conn, username):
     cur.execute("DELETE FROM users WHERE username = ?", (username,))
     conn.commit()
 
+    #MAKING A FUNCTION TO CHECK PASSWORD WHEN FORGOTTEN
+def check_password(password):
+    if len(password) < 8:
+        return False, "Password must be at least 8 characters."
+    
+    #ADDING MORE PASSWORD REQUIREMENTS
+    if not re.search(r"[A-Z]", password): 
+        return False, "Add at least one capital letter"
+    if not re.search(r"[a-z]", password):
+        return False, "Add at least one lowercase letter"
+    if not re.search(r"[0-9]", password):
+        return False, "Add at least one number"
+    if not re.search(r"[^A-Za-z0-9]", password):
+        return False, "Add at least one symbol like ! or @"
+
+    return True, ""  #this means ALL RULES HAVE BEEN PASSED
+
+#RESETTING THE PASSWORD; FORGOT PASSWORD
+def reset_password(conn, username, code, new_password):
+    user = get_user(conn, username) #get_user is looking up the username
+    if user is None or not user[4]: #no such user or user has no secret [4]
+        return False, "Wrong username or code."
+    #user[4] is the totp_secret (5th column). PYOTP takes that secret and builds the code maker.
+    if not pyotp.TOTP(user[4]).verify(code, valid_window=1): #verify.. matches the code he typed to the phone. valid_window= 1 allows previous and next code to work too incase user types slow.
+        return False, "Wrong username or code."
+
+    ok, problem = check_password(new_password)
+    if not ok:
+        return False, problem
+
+    cur = conn.cursor()
+    cur.execute(
+        "UPDATE users SET password_hash = ? WHERE username = ?", #changes the hash for that specific user
+    (generate_hash(new_password), username) #turns the new password into a bcrypt
+    )
+    conn.commit()
+    return True, "Password changed. You can log in now."
+
+    
 # ---- register and log in (Week 9, now using the database) --------------------
 
-def register_user(conn, username, password):
+def register_user(conn, username, password, first_name="", last_name="", email="", phone=""):
     """Add a new user. Returns (True or False, a message)."""
     username = username.strip()
     if username == "":
         return False, "Username cannot be empty."
-    if len(password) < 8:
-        return False, "Password must be at least 8 characters."
+    #now register_user just checks password and returns two values, same as login_user
+    ok, problem = check_password(password)
+    if not ok: #if password failed a rule, we stop and return its message
+        return False, problem
+
+    #if email is true; user selected email
+    if email: #phone users leave email empty (""), so without this check, the 2nd phone user would match the 1st one's empty email and be refused. 
+        user_email = get_user_by_email(conn, email)
+        if user_email is not None:
+            return False, "That email is already registered"
+
+
+    
+    secret = pyotp.random_base32() #makes a random string of 32 characters
     try:
-        add_user(conn, username, generate_hash(password))
+        add_user(conn, username, generate_hash(password), totp_secret=secret, first_name=first_name, last_name= last_name, email = email.lower(), phone= phone )
     except sqlite3.IntegrityError:          # the UNIQUE rule on username
         return False, "That username is already taken."
     return True, "Registered. You can log in now."
