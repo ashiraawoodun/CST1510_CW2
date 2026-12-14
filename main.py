@@ -14,13 +14,13 @@ from app_model.schema import create_user_table
 from app_model.session import init_session, log_in, log_out
 from app_model.users import get_user, login_user, register_user, reset_password
 
-st.set_page_config(page_title="CST1510 Data App", layout="wide")
+st.set_page_config(page_title="World Covid Hub", page_icon="🌍", layout="wide")
 init_session()
 
 conn = connect_database()
 create_user_table(conn)
 
-st.title("CST1510 Data App")
+st.title("🌍 World Covid Hub")
 
 #a session state is a big box that allows us to keep the data when we are clicking a button.
 if st.session_state["logged_in"]: #in a session, if we are successfully logged in, it will show the sentence below.
@@ -38,6 +38,7 @@ else: #if we are not logged in
         if st.session_state.get("reset_done"):#.get() checks whether a message is waiting
             st.success(st.session_state.pop("reset_done")) #.pop() shows message and removes it, so it only appears once.
 
+
         with st.form("login_form"): #a form has been created with the title "login form"
             username = st.text_input("Username") #we will input our username, password
             password = st.text_input("Password", type="password")
@@ -54,6 +55,7 @@ else: #if we are not logged in
             else: #this runs when ok = False; hence username/ password was wrong
                 st.error(message) #this shows wrong username or password 
                 st.session_state["login_failed"] = True
+                
 
         if st.session_state.get("login_failed"):
             if st.button("Forgot password?"):

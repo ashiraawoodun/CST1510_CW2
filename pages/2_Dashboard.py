@@ -9,7 +9,7 @@ from app_model.records import get_all_records
 from app_model.session import require_login
 import plotly.express as px
 
-st.set_page_config(page_title="Dashboard", layout="wide")
+st.set_page_config(page_title="Dashboard", page_icon="📊", layout="wide")
 require_login()
 
 st.title("Dashboard")
