@@ -35,7 +35,7 @@ def build_data_summary(df):
 
     # ---- full table: every country's row, so the AI can answer about one country specifically -----
     lines.append("Full table:") #these two lines add every country's row as text
-    lines.append(df.to_string(index=False)) 
+    lines.append(df.drop(columns=["row_id", "active", "critical"], errors="ignore").to_string(index=False)) 
     return "\n".join(lines)
 
 

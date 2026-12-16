@@ -136,7 +136,7 @@ else: #if we are not logged in
                     secret = user[4] #user[4] is the totp_secret, the 5th column, 4th index (id, username, password_hash, role, totp_secret)
 
                     #steps below are the same steps from practice_otp_app; name=user[1] uses the real username instead of test3
-                    uri = pyotp.TOTP(secret).provisioning_uri(name = user[1], issuer_name="CST1510 App")
+                    uri = pyotp.TOTP(secret).provisioning_uri(name = user[1], issuer_name="World Covid Hub")
                     buffer = io.BytesIO()
                     qrcode.make(uri).save(buffer, format= 'PNG')
                     st.session_state["qr_image"] = buffer.getvalue()
