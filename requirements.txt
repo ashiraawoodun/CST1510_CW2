@@ -1,6 +1,10 @@
-requests
-pandas
-bcrypt
 streamlit
+pandas
+requests
+plotly
+pyotp
+qrcode
+pillow
+bcrypt
 openai
 pytest

@@ -5,12 +5,12 @@ Run them from the CST1510_CW2 folder:  python -m pytest
 """
 
 import pandas as pd
-
+import pyotp
 from app_model.ai import ask_ai, build_data_summary
 from app_model.db import connect_database
 from app_model.records import add_record, count_records, delete_record, get_all_records, search_records, update_record
 from app_model.schema import create_user_table
-from app_model.users import get_user, login_user, register_user
+from app_model.users import check_password, get_user, login_user, register_user, reset_password
 
 
 def make_db(tmp_path):
@@ -50,6 +50,62 @@ def test_password_is_not_stored_as_plain_text(tmp_path):
     conn = make_db(tmp_path)
     register_user(conn, "anna", "Longenough1!")
     assert "Longenough1!" not in get_user(conn, "anna")[2]
+
+
+def test_check_password_rejects_weak_passwords():
+    assert check_password("Short1!")[0] is False        # too short
+    assert check_password("longenough1!")[0] is False   # no capital
+    assert check_password("LONGENOUGH1!")[0] is False   # no lowercase
+    assert check_password("Longenough!!")[0] is False   # no number
+    assert check_password("Longenough11")[0] is False   # no symbol
+
+
+def test_check_password_accepts_a_strong_password():
+    assert check_password("Longenough1!") == (True, "")
+
+
+def test_register_saves_details_and_secret(tmp_path):
+    conn = make_db(tmp_path)
+    register_user(conn, "anna", "Longenough1!", first_name="Anna", last_name="Lee", email="A@X.com")
+    user = get_user(conn, "anna")
+    assert user[4]                      # totp_secret was created
+    assert user[5] == "Anna"            # first name
+    assert user[7] == "a@x.com"         # email saved in lowercase
+
+
+def test_duplicate_email_is_refused(tmp_path):
+    conn = make_db(tmp_path)
+    register_user(conn, "anna", "Longenough1!", email="a@x.com")
+    assert register_user(conn, "bob", "Longenough1!", email="A@X.com")[0] is False
+
+
+def test_two_phone_users_can_register(tmp_path):
+    conn = make_db(tmp_path)
+    assert register_user(conn, "anna", "Longenough1!", phone="111")[0] is True
+    assert register_user(conn, "bob", "Longenough1!", phone="222")[0] is True
+
+
+def test_reset_password_with_the_correct_code(tmp_path):
+    conn = make_db(tmp_path)
+    register_user(conn, "anna", "Longenough1!")
+    code = pyotp.TOTP(get_user(conn, "anna")[4]).now()
+    assert reset_password(conn, "anna", code, "Newpassword1!")[0] is True
+    assert login_user(conn, "anna", "Newpassword1!")[0] is True
+    assert login_user(conn, "anna", "Longenough1!")[0] is False
+
+
+def test_reset_password_with_a_wrong_code(tmp_path):
+    conn = make_db(tmp_path)
+    register_user(conn, "anna", "Longenough1!")
+    assert reset_password(conn, "anna", "000000", "Newpassword1!")[0] is False
+    assert login_user(conn, "anna", "Longenough1!")[0] is True   # old password still works
+
+
+def test_reset_password_refuses_a_weak_new_password(tmp_path):
+    conn = make_db(tmp_path)
+    register_user(conn, "anna", "Longenough1!")
+    code = pyotp.TOTP(get_user(conn, "anna")[4]).now()
+    assert reset_password(conn, "anna", code, "weak")[0] is False
 
 
 # ---- data ----------------------------------------------------------------------
