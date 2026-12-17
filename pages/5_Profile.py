@@ -6,29 +6,28 @@ import streamlit as st
 
 from app_model.db import connect_database
 from app_model.session import require_login
-from app_model.users import get_user
+from app_model.users import User, get_user
 
 st.set_page_config(page_title="Profile", page_icon="👤", layout="wide")
 require_login()
 conn = connect_database()
 user = get_user(conn, st.session_state["username"])
 conn.close()
+profile = User.from_row(user)
 
-st.title(f"👋 Welcome, {user[5]}!")
-
+st.title(f"👋 Welcome, {profile.first_name}!")
 
 with st.container(border=True):
     st.subheader("Your details", divider="blue")
     left, right =st.columns(2)
 
     with left:
-        st.write("**Username:**", user[1])
-        st.write("**First name:**", user[5])   
-        st.write("**Last name:**", user[6])
+        st.write("**Username:**", profile.username)
+        st.write("**First name:**", profile.first_name)
+        st.write("**Last name:**", profile.last_name)
 
     with right:
-        st.write(f"**Email:** {user[7] or '-'}")
-        st.write(f"**Phone:** {user[8] or '-'}")
+        st.write("**Email:**", profile.email or "-")
+        st.write("**Phone:**", profile.phone or "-")
         st.write("**Role:**")
-        st.badge(user[3], color="green")
-    
+        st.badge(profile.role, color="green")

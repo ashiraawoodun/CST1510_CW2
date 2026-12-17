@@ -10,8 +10,7 @@ from app_model.ai import ask_ai, build_data_summary
 from app_model.db import connect_database
 from app_model.records import add_record, count_records, delete_record, get_all_records, search_records, update_record
 from app_model.schema import create_user_table
-from app_model.users import check_password, get_user, login_user, register_user, reset_password
-
+from app_model.users import User, check_password, get_user, login_user, register_user, reset_password
 
 def make_db(tmp_path):
     """A fresh, empty database in a temporary folder for each test."""
@@ -108,6 +107,27 @@ def test_reset_password_refuses_a_weak_new_password(tmp_path):
     assert reset_password(conn, "anna", code, "weak")[0] is False
 
 
+def test_user_from_row_reads_the_right_columns(tmp_path):
+    conn = make_db(tmp_path)
+    register_user(conn, "anna", "Longenough1!", first_name="Anna", last_name="Lee", email="a@x.com")
+    profile = User.from_row(get_user(conn, "anna"))
+    assert profile.username == "anna"
+    assert profile.first_name == "Anna"
+    assert profile.email == "a@x.com"
+    assert profile.role == "user"
+
+
+def test_user_full_name():
+    user = User("anna", "user", "Anna", "Lee", "", "")
+    assert user.full_name() == "Anna Lee"
+
+
+def test_user_contact_uses_email_then_phone():
+    assert User("a", "user", "A", "B", "a@x.com", "111").contact() == "a@x.com"
+    assert User("a", "user", "A", "B", "", "111").contact() == "111"
+    assert User("a", "user", "A", "B", "", "").contact() == "-"
+
+    
 # ---- data ----------------------------------------------------------------------
 
 def test_add_update_delete(tmp_path):

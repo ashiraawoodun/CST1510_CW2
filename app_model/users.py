@@ -9,6 +9,36 @@ import sqlite3
 import re
 import bcrypt
 
+class User:
+    """One user's details, so we can write user.email instead of user[7]."""
+
+    def __init__(self, username, role, first_name, last_name, email, phone):
+        self.username = username
+        self.role = role
+        self.first_name = first_name
+        self.last_name = last_name
+        self.email = email
+        self.phone = phone
+
+    @staticmethod #means this function lives inside the class but can be called without making an object first.
+    def from_row(row):
+        """Turn a database row into a User object."""
+        return User(
+            username=row[1],
+            role=row[3],
+            first_name=row[5],
+            last_name=row[6],
+            email=row[7],
+            phone=row[8],
+        )
+
+    def full_name(self):
+        """First and last name together."""
+        return f"{self.first_name or ''} {self.last_name or ''}".strip()
+
+    def contact(self):
+        """The email or phone, whichever the user gave."""
+        return self.email or self.phone or "-"
 
 # ---- passwords (Week 9) -----------------------------------------------------
 
