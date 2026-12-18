@@ -6,7 +6,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/built%20with-Streamlit-ff4b4b.svg)](https://streamlit.io/)
-
+**GitHub repository:** https://github.com/ashiraawoodun/CST1510_CW2
 [Demo Video] The demo video was submitted separately via Moodle.
 
 <img src="docs/screenshot-dashboard.png" alt="Dashboard screenshot" width="800">
