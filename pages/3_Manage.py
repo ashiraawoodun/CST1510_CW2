@@ -20,7 +20,7 @@ if df.empty:
     st.info("The database is empty. Run `python load_data.py` in the terminal first.")
     st.stop()
 
-columns = get_columns(conn) #gets the columns we have: country, continent...
+columns = get_columns(conn) 
 is_number = {c: pd.api.types.is_numeric_dtype(df[c]) for c in columns}
 
 add_tab, edit_tab, delete_tab = st.tabs(["Add a row", "Edit a value", "Delete a row"])
@@ -28,16 +28,16 @@ add_tab, edit_tab, delete_tab = st.tabs(["Add a row", "Edit a value", "Delete a 
 with add_tab:
     with st.form("add_form"):
         values = {}
-        for column in columns:#a for loop that goes through each column loop
+        for column in columns:
             if column == "continent":
                 values[column] = st.selectbox(column, sorted(df["continent"].dropna().unique()))
 
             elif is_number[column]:
-                values[column] = st.number_input(column, value=0, min_value=0, step=1) #text_input, when column= country, then the column name will be country in the text input 
+                values[column] = st.number_input(column, value=0, min_value=0, step=1)  
             else:
                 values[column] = st.text_input(column)
         if st.form_submit_button("Add row"):
-            country_name = values["country"].strip() #removes extra space around typed country
+            country_name = values["country"].strip() 
             if country_name == "":
                 st.error("Country cannot be empty.")
             elif country_name.lower() in df["country"].str.lower().values:

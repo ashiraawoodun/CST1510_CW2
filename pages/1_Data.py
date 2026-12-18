@@ -17,7 +17,7 @@ conn = connect_database()
 
 try:
     df = get_all_records(conn)
-except Exception:          # the records table does not exist yet
+except Exception:          
     st.info("The database has no data yet. Run `python load_data.py` in the terminal first.")
     st.stop()
 
@@ -32,35 +32,35 @@ if search_text:
 
 #continent filter
 continents = sorted(df["continent"].dropna().unique()) #lists each continent ONCE in order
-chosen_continents = st.multiselect("Show only these continents", continents, default=continents) #makes a box to tick continent
-df= df[df["continent"].isin(chosen_continents)] #keep only rows from the chosen_continents
+chosen_continents = st.multiselect("Show only these continents", continents, default=continents) 
+df= df[df["continent"].isin(chosen_continents)] 
 
-if df.empty: #stops the page from crashing if nothing is ticked
+if df.empty: 
     st.warning("No rows matched these filters.")
     st.stop()
 
 
-# number filter: EXERCISE #step 1.0; slider moves in whole numbers, %d removes decimals 
-low, high = float(df["population"].min()), float(df["population"].max()) #created 2 variables; df["population"] means in df the min population is represented by low
-chosen = st.slider("Population range", low, high, (low, high), step=1.0, format="%d") #created another variable, we have a slider which we named Population range. (low, high) is where the handles start. Because you give two values, the slider has two handles, one for "from" and one for "to".
-df = df[df["population"].between(*chosen)]  #chosen is what the user picked. this checks each row; is it in between what was chosen? 
+# number filter
+low, high = float(df["population"].min()), float(df["population"].max()) 
+chosen = st.slider("Population range", low, high, (low, high), step=1.0, format="%d") 
+df = df[df["population"].between(*chosen)]  
 
 # sort
-position = list(df.columns).index("cases") if "cases" in df.columns else 0 #finds cases in the columns list and shows it first
-sort_column = st.selectbox("Sort the table by", df.columns, index= position) #selectbox is like a drop down box 
-largest_first = st.checkbox("Largest numbers first", value=True) #checkbox: You can tick whether or not you want it 
+position = list(df.columns).index("cases") if "cases" in df.columns else 0 
+sort_column = st.selectbox("Sort the table by", df.columns, index= position)  
+largest_first = st.checkbox("Largest numbers first", value=True)  
 df = df.sort_values(sort_column, ascending=not largest_first)
 
 #adding two tabs
 table_tab, country_tab = st.tabs(["Table", "Country details"])
 
 # ---- table tab: show the data with commas in the numbers ----------------
-with table_tab: #open table tab
+with table_tab: 
     st.caption(f"Showing {len(df)} of {count_records(conn)} rows")
     st.dataframe(
         df,
         hide_index=True,
-        column_config={ #column_config is a list of settings for individual columns
+        column_config={ 
             "cases": st.column_config.NumberColumn(format="localized"), #display its numbers using browser's regional style, which adds thousands separators. 
             "deaths": st.column_config.NumberColumn(format="localized"),
             "recovered": st.column_config.NumberColumn(format="localized"),

@@ -47,12 +47,12 @@ c3.metric(f"Highest {value}", f"{df[value].max():,}")
 
 
 # charts
-#if they choose category= country, show one bar per country
+
 if category =="country":
     st.subheader(f"{value} for each {category}")
     st.bar_chart(df.groupby(category)[value].mean(), x_label=category, y_label=value)
-    #means from df group the rows by category, hence country
-    #then average the {value} in each group
+    
+    
 
 #if they choose any other category: split into left and right charts
 else:
@@ -78,10 +78,10 @@ st.subheader(f"Top 10 countries by {value}")
 top10= df.nlargest(10, value).set_index("country")[value]
 st.bar_chart(top10, x_label="Country", y_label=value, color="#8A2BE2")
 
-#adding a pie chart: In the world, which continent has the most share of {value}:
-totals = df.groupby("continent")[value].sum().reset_index() #...up to value.sum: adds up the value for each continent
-st.subheader(f"Share of total {value} by continent") #reset_index turns the result back into a table plotly can read
-fig_pie = px.pie(totals, names="continent", values=value) #px.pie draws one slice per continent
+#adding a pie chart: 
+totals = df.groupby("continent")[value].sum().reset_index() 
+st.subheader(f"Share of total {value} by continent") 
+fig_pie = px.pie(totals, names="continent", values=value) 
 st.plotly_chart(fig_pie, use_container_width=True)
 
 # Question: which continents have the most recovered cases?

@@ -15,7 +15,7 @@ URL = "https://disease.sh/v3/covid-19/countries"
 PARAMS = {}
 RECORDS_KEY = None                # the key that holds the list of records (None if the reply is already a list)
 
-RENAME = {}                       # ugly column name -> short column name
+RENAME = {}                       
 KEEP = ["country", "continent", "cases", "deaths", "recovered", "active", "critical", "population"]                         # the columns you want, e.g. ["country", "continent", "cases"]
 MUST_HAVE = ["cases", "continent"]                    # drop any row that is empty in these columns
 
@@ -26,7 +26,7 @@ def get_data(url, params):
     """Ask the API for data. Returns the JSON reply, or None if something went wrong."""
     try:
         response = requests.get(url, params=params, timeout=15)
-        response.raise_for_status()          # turns 404, 500 ... into an error
+        response.raise_for_status()          
         return response.json()
     except requests.RequestException as error:
         print("Could not get the data:", error)
@@ -36,13 +36,13 @@ def get_data(url, params):
 def make_table(data, records_key):
     """Turn the JSON reply into a pandas table."""
     records = data[records_key] if records_key else data
-    return pd.json_normalize(records, sep="_")      # nested {"a": {"b": 1}} becomes column a_b
+    return pd.json_normalize(records, sep="_")      
 
 
 def tidy_data(df):
     """Rename, keep and clean the columns."""
     df = df.rename(columns=RENAME)
-    # Extra cleaning for your own data can go here (the earthquake example in Step 5 shows two lines).
+    
     df = df[KEEP]
     df = df.dropna(subset=MUST_HAVE)
     return df

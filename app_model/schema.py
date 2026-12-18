@@ -19,13 +19,13 @@ def create_user_table(conn):
             phone         TEXT
         )
     """)
-    #PRAGMA asks "what columns exist now?"
-    cur.execute("PRAGMA table_info(users)") #table_info(users) -> describe the table called users
+    
+    cur.execute("PRAGMA table_info(users)") 
 
-    #columns is a variable that has been created. This builds a plain list of the table's columns name.
-    columns = [row[1] for row in cur.fetchall()] #this returns the pragma rows. 
+    
+    columns = [row[1] for row in cur.fetchall()]  
 
-    #now we need to add the columns into the new table, we can just use a for loop for this, because there are 5 new columns added.
+    
     new_columns = ["totp_secret", "first_name", "last_name", "email", "phone"]
     for name in new_columns:
         if name not in columns: #if name of these new columns are not in the original columns, then alter the table and add them.

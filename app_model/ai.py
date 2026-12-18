@@ -19,22 +19,22 @@ SYSTEM_PROMPT = (
 
 def build_data_summary(df):
     # ---- start the summary: row count and column names -----------------------
-    lines = [f"The dataset has {len(df)} rows and these columns: {', '.join(df.columns)}."] #starts a LIST of text pieces
+    lines = [f"The dataset has {len(df)} rows and these columns: {', '.join(df.columns)}."]
 
     # ---- number columns: count, mean, min, max -------------------------------
     numbers = df.select_dtypes("number").drop(columns=["row_id"], errors="ignore") #keep only columns which have numbers: eg cases, recovered and drops row id
     if not numbers.empty: #if there are number columns
         lines.append("Numeric columns (count, mean, min, max):")
-        lines.append(numbers.describe().loc[["count", "mean", "min", "max"]].round(2).to_string()) #allows Ai to answer question such as "what is the average cases?"
+        lines.append(numbers.describe().loc[["count", "mean", "min", "max"]].round(2).to_string()) 
 
     # ---- text columns with few groups: rows per group (e.g. continent) -------
-    for column in df.select_dtypes(exclude="number").columns: #a for loop to loop over the TEXT columns (country= 231 rows, continent=6 rows)
-        if 1 < df[column].nunique() <= 20: #.nunique() counts how many different values a column has. Between 1 and 20, there's only continent rows that fits this condition so country is skipped
+    for column in df.select_dtypes(exclude="number").columns: 
+        if 1 < df[column].nunique() <= 20: 
             counts = df[column].value_counts().head(10)
             lines.append(f"Rows per {column}: " + ", ".join(f"{k}: {v}" for k, v in counts.items())) #adds as one line of text 
 
     # ---- full table: every country's row, so the AI can answer about one country specifically -----
-    lines.append("Full table:") #these two lines add every country's row as text
+    lines.append("Full table:") 
     lines.append(df.drop(columns=["row_id", "active", "critical"], errors="ignore").to_string(index=False)) 
     return "\n".join(lines)
 
@@ -52,10 +52,10 @@ def ask_ai(question, df, api_key=None, history=None, client=None):
 
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT}, #this is the prompt (the rules)
-        {"role": "system", "content": build_data_summary(df)}, #this is the summary abt the dataset
+        {"role": "system", "content": build_data_summary(df)}, 
     ]
     messages += history or [] #the chat history
-    messages.append({"role": "user", "content": question}) #the user question is added to the history
+    messages.append({"role": "user", "content": question}) 
 
     try:
         response = client.chat.completions.create(

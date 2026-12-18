@@ -14,7 +14,7 @@ from app_model.users import migrate_users_file
 DATA_FOLDER = Path(__file__).parent / "DATA"
 
 if __name__ == "__main__":
-    conn = connect_database()
+    conn = connect_database() 
     create_user_table(conn)
 
     csv_file = DATA_FOLDER / "raw.csv"
