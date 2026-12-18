@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/built%20with-Streamlit-ff4b4b.svg)](https://streamlit.io/)
 
-[Demo Video](https://link-to-video) 
+[Demo Video] The demo video was submitted separately via Moodle.
 
 <img src="docs/screenshot-dashboard.png" alt="Dashboard screenshot" width="800">
 
@@ -22,11 +22,11 @@ The problem is the disorganised Covid-19 data. The app solves this problem by cl
 ## Features
 
 - **Secure login** – registration and sign-in with bcrypt-hashed passwords
-- **Two-factor reset** - forgot password uses a 6-digit code from an authenticator app (PyOTP)
+- **Two-factor reset** – forgot password uses a 6-digit code from an authenticator app (PyOTP)
 - **SQLite database** – full CRUD using parameterised queries
 - **Data page** – search, sort, filters and a country view with a map
-- **Dashboard** - metrics, bar and pie chart, and a world map (Plotly)
-- **Profile Page** - shows the logged in user's details
+- **Dashboard** – metrics, bar and pie chart, and a world map (Plotly)
+- **Profile Page** – shows the logged in user's details
 - **AI chat page** – ask questions about the data using Groq (`openai/gpt-oss-120b`)
 - **External data** – fetched and loaded automatically from the disease.sh API
 
@@ -48,7 +48,7 @@ The problem is the disorganised Covid-19 data. The app solves this problem by cl
 **Prerequisites:** Python 3.11+ and Git.
 
 ```bash
-git clone https://github.com/ashiraawoodun/CST1510_CW2.git
+git clone https://github.com/ashiraawoodun/CST1510_CW2
 cd CST1510_CW2
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
@@ -71,7 +71,7 @@ AI_API_KEY = "your-key-here"
 
 ## Usage
 
-1. **Register** a new account and scan the QR code with an authenticator app (Microsoft Authenticator.)
+1. **Register** a new account and scan the QR code with an authenticator app (Microsoft Authenticator).
 2. **Log in** with your username and password.
 3. Open the **Data** page to search, sort, filter and view a country on a map.
 4. Open the **Dashboard** page to see charts, a pie chart and a world map.
@@ -105,7 +105,7 @@ CST1510_CW2/
 │   └── test_project.py  # Automatic tests (pytest)
 ├── DATA/                # Raw data and SQLite file
 ├── docs/                # Screenshots for the README
-├── fetch_data.py        # Downloads data from the source
+├── fetch_data.py        # Downloads data from the source and cleans data
 ├── load_data.py         # Cleans data and loads it into SQLite
 ├── .streamlit/
 │   └── secrets.toml     # API keys (not committed)
